@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         微信文章 → SuperMemo
-// @namespace    https://local.invalid/weixin-supermemo
+// @name         SuperMemo Web Clipper
+// @namespace    https://github.com/churchilldu/supermemo-web-clipper
 // @version      1.0.0
-// @description  把微信公众号文章整理成干净的 HTML 复制到剪贴板：修正懒加载图片（data-src → src）、去掉 tp=webp 等参数、剥离微信样式与脚本。粘贴进 SuperMemo 后可用 Ctrl+F8 本地化，或运行 fix_wechat_images.py。
+// @description  把网页文章整理成干净的 HTML 复制到剪贴板：修正懒加载图片（data-src → src）、去掉 tp=webp 等参数、剥离站点样式与脚本（目前支持微信公众号）。粘贴进 SuperMemo 后可用 Ctrl+F8 本地化，或运行 localize_images.py。
 // @match        https://mp.weixin.qq.com/s*
 // @grant        GM_registerMenuCommand
 // @grant        GM_setClipboard

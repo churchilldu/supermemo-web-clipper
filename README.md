@@ -1,4 +1,4 @@
-# 微信文章 → SuperMemo
+# SuperMemo Web Clipper
 
 把微信公众号文章整理成干净、可直接粘贴进 SuperMemo 的 HTML，并附带一个用于把微信图床图片本地化的配套脚本。
 
@@ -9,10 +9,10 @@
 
 ## 文件
 
-- `weixin-to-supermemo.user.js` — Tampermonkey 用户脚本（主工具，只处理 WeChat 文章页）
-- `fix_wechat_images.py` — 配套 Python 脚本：把 SuperMemo 集合里已粘贴的元素中的远端微信图片下载到本地并改写为 `[PrimaryStorage]` 路径
+- `supermemo-web-clipper.user.js` — Tampermonkey 用户脚本（主工具；目前只处理微信文章页，后续可扩展其他站点）
+- `localize_images.py` — 配套 Python 脚本：把 SuperMemo 集合里已粘贴的元素中的远端图片下载到本地并改写为 `[PrimaryStorage]` 路径
 
-## weixin-to-supermemo.user.js
+## supermemo-web-clipper.user.js
 
 已按你的选择改成只有模式 2：纯链接修正版，无 `GM_xmlhttpRequest` / Base64。
 
@@ -32,25 +32,25 @@
 
 ### 使用流程
 
-1. 浏览器安装 Tampermonkey，导入 `weixin-to-supermemo.user.js`
+1. 浏览器安装 Tampermonkey，导入 `supermemo-web-clipper.user.js`
 2. 打开微信文章 → 点右下角「复制到 SuperMemo」
 3. 在 SuperMemo 按 `Ctrl+N`（Add a new article）粘贴
 4. 对 HTML 组件按 `Ctrl+F8`（Download images）→ 本地化；如果 SM 自带的下载对某张图失败，再跑：
    ```bash
-   python fix_wechat_images.py systems/FreeLearning <新元素号>
+   python localize_images.py systems/FreeLearning <新元素号>
    ```
-   （`fix_wechat_images.py` 现在只处理微信图床相关图片，两者互补）
+   （`localize_images.py` 现在只处理微信图床相关图片，两者互补）
 
-## fix_wechat_images.py
+## localize_images.py（目前针对微信图床）
 
 需要 Python 3 + Pillow（用于 WebP/BMP 转换）；运行时最好关闭 SuperMemo（或至少不要正在显示被改的元素）。
 
 ```bash
 # 修单个/多个元素
-python fix_wechat_images.py systems/FreeLearning 4587
+python localize_images.py systems/FreeLearning 4587
 
 # 扫描整个集合，批量修复所有仍引用远端微信图片的元素
-python fix_wechat_images.py systems/FreeLearning --all-wechat
+python localize_images.py systems/FreeLearning --all-wechat
 ```
 
 行为：
