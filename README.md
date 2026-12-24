@@ -1,16 +1,18 @@
 # SuperMemo Web Clipper
 
-把微信公众号文章整理成干净、可直接粘贴进 SuperMemo 的 HTML，并附带一个用于把微信图床图片本地化的配套脚本。
+> **本文所说的 SuperMemo 是 [SuperMemo for Windows](https://www.super-memory.com/)**（SuperMemo World 的桌面版间隔重复软件，当前版本 SuperMemo 20，文档见 [SuperMemo 20 Help](https://help.supermemo.org/wiki/SuperMemo_20_Help)），**不是** [supermemo.com](https://supermemo.com/) 上的在线 SuperMemo 应用。下文简称 SuperMemo。
+
+把微信公众号文章整理成干净、可直接粘贴进 [SuperMemo for Windows](https://help.supermemo.org/wiki/HTML_component) 的 HTML，并附带一个用于把微信图床图片本地化的配套脚本。
 
 微信文章复制到剪贴板时有两个坑，导致粘进 SuperMemo 后图片显示成红叉：
 
-- 懒加载图片的 `<img>` 只有 `src="data:image/svg+xml,..."` 占位符，真实地址在 `data-src`；SuperMemo 的 HTML 组件用的是 IE/MSHTML 引擎，不跑微信的懒加载脚本，也不支持这种内联 SVG 占位。
+- 懒加载图片的 `<img>` 只有 `src="data:image/svg+xml,..."` 占位符，真实地址在 `data-src`；SuperMemo for Windows 的 [HTML 组件](https://help.supermemo.org/wiki/HTML_component) 用的是 IE/MSHTML 引擎，不跑微信的懒加载脚本，也不支持这种内联 SVG 占位。
 - 微信图片挂在 `mmbiz.qpic.cn`，有防盗链/反爬，且部分链接带 `tp=webp`，会返回 IE 无法显示的 WebP。
 
 ## 文件
 
 - `supermemo-web-clipper.user.js` — Tampermonkey 用户脚本（主工具；目前只处理微信文章页，后续可扩展其他站点）
-- `localize_images.py` — 配套 Python 脚本：把 SuperMemo 集合里已粘贴的元素中的远端图片下载到本地并改写为 `[PrimaryStorage]` 路径
+- `localize_images.py` — 配套 Python 脚本：把 [SuperMemo for Windows 集合](https://help.supermemo.org/wiki/Collection)里已粘贴的元素中的远端图片下载到本地并改写为 `[PrimaryStorage]` 路径
 
 ## supermemo-web-clipper.user.js
 
@@ -34,8 +36,8 @@
 
 1. 浏览器安装 Tampermonkey，导入 `supermemo-web-clipper.user.js`
 2. 打开微信文章 → 点右下角「复制到 SuperMemo」
-3. 在 SuperMemo 按 `Ctrl+N`（Add a new article）粘贴
-4. 对 HTML 组件按 `Ctrl+F8`（Download images）→ 本地化；如果 SM 自带的下载对某张图失败，再跑：
+3. 在 SuperMemo for Windows 按 `Ctrl+N`（Add a new article）粘贴
+4. 对 HTML 组件按 `Ctrl+F8`（[Download images](https://help.supermemo.org/wiki/Component_menu#Download_images)）→ 本地化；如果 SM 自带的下载对某张图失败，再跑：
    ```bash
    python localize_images.py systems/FreeLearning <新元素号>
    ```
@@ -43,7 +45,7 @@
 
 ## localize_images.py（目前针对微信图床）
 
-需要 Python 3 + Pillow（用于 WebP/BMP 转换）；运行时最好关闭 SuperMemo（或至少不要正在显示被改的元素）。
+需要 Python 3 + Pillow（用于 WebP/BMP 转换）；运行时最好关闭 SuperMemo for Windows（或至少不要正在显示被改的元素）。
 
 ```bash
 # 修单个/多个元素
