@@ -1,8 +1,8 @@
 # SuperMemo Web Clipper
 
-> **本文所说的 SuperMemo 是 [SuperMemo for Windows](https://www.super-memory.com/)**（SuperMemo World 的桌面版间隔重复软件，当前版本 SuperMemo 20，文档见 [SuperMemo 20 Help](https://help.supermemo.org/wiki/SuperMemo_20_Help)），**不是** [supermemo.com](https://supermemo.com/) 上的在线 SuperMemo 应用。下文简称 SuperMemo。
+> **本文所说的 SuperMemo 是 [SuperMemo 20 for Windows](https://supermemo.guru/wiki/SuperMemo_20)**（SuperMemo World 的桌面版间隔重复软件，wiki 见 [SuperMemo 20 - supermemo.guru](https://supermemo.guru/wiki/SuperMemo_20)），**不是** [supermemo.com](https://supermemo.com/) 上的在线 SuperMemo 应用。下文简称 SuperMemo。
 
-把微信公众号文章整理成干净、可直接粘贴进 [SuperMemo for Windows](https://help.supermemo.org/wiki/HTML_component) 的 HTML，并附带一个用于把微信图床图片本地化的配套脚本。
+把微信公众号文章整理成干净、可直接粘贴进 [SuperMemo 20 for Windows](https://supermemo.guru/wiki/SuperMemo_20) 的 HTML，并附带一个用于把微信图床图片本地化的配套脚本。
 
 微信文章复制到剪贴板时有两个坑，导致粘进 SuperMemo 后图片显示成红叉：
 
