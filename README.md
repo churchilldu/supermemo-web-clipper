@@ -27,7 +27,9 @@
   - `<img>` 的 `src` 取 `data-src`（微信懒加载真实地址），无真实地址的占位图标直接丢弃
   - URL 去掉 `#` 片段、去掉 `tp=webp`（避免 CDN 返回 WebP，SuperMemo 的 IE 内核不显示 WebP）
   - 剥离 `script/style/svg/iframe/video/mp-common-*`、广告/赞赏/二维码/工具栏、所有微信 `class`/`style`/`data-*`
-  - 输出干净简单的 HTML：`<h1>标题</h1>` + 公众号/日期/原文链接行 + 正文（p、strong、img、table、br 等基础标签）
+  - 输出干净简单的 HTML：`<h1>标题</h1>` + 参考信息行 + 正文（p、strong、img、table、br 等基础标签）
+- 参考信息行使用 SuperMemo 原生的参考字段标记（和 SuperMemo 内用 Alt+Q / Reference 标记字段时生成的 HTML 一致）：
+  `<span class="headers">Source:</span>` + `<span class="RefText"> 公众号</span>`、`Date:`、`Link:`（链接）；`<h1>` 标题会在 SuperMemo 粘贴时被自动识别为 #Title
   - 通过 `GM_setClipboard(html, 'html')` 写入富文本剪贴板，并弹 toast 提示修正了多少张图
 
 ### 使用流程

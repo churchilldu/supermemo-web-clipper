@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         SuperMemo Web Clipper
 // @namespace    https://github.com/churchilldu/supermemo-web-clipper
-// @version      1.0.0
-// @description  把网页文章整理成干净的 HTML 复制到剪贴板：修正懒加载图片（data-src → src）、去掉 tp=webp 等参数、剥离站点样式与脚本（目前支持微信公众号）。粘贴进 SuperMemo 后可用 Ctrl+F8 本地化，或运行 localize_images.py。
+// @version      1.1.0
+// @description  把网页文章整理成干净的 HTML 复制到剪贴板：修正懒加载图片（data-src → src）、去掉 tp=webp 等参数、剥离站点样式与脚本，并写入 SuperMemo 风格的参考字段标记（Source/Date/Link，目前支持微信公众号）。粘贴进 SuperMemo 后可用 Ctrl+F8 本地化，或运行 localize_images.py。
 // @match        https://mp.weixin.qq.com/s*
 // @grant        GM_registerMenuCommand
 // @grant        GM_setClipboard
@@ -134,14 +134,34 @@
     const heading = document.createElement('h1');
     heading.textContent = title;
     wrapper.appendChild(heading);
+
+    // SuperMemo reference field markup: <span class=headers>Label:</span> <span class=RefText> value</span>
+    const referenceField = (label, contentNode) => {
+      const field = document.createElement('span');
+      const headers = document.createElement('span');
+      headers.className = 'headers';
+      headers.textContent = label + ':';
+      const refText = document.createElement('span');
+      refText.className = 'RefText';
+      refText.appendChild(document.createTextNode(' '));
+      refText.appendChild(contentNode);
+      field.appendChild(headers);
+      field.appendChild(refText);
+      return field;
+    };
     const meta = document.createElement('p');
-    const metaPrefix = [account, date].filter(Boolean).join(' · ');
-    meta.appendChild(document.createTextNode(metaPrefix ? metaPrefix + ' · ' : ''));
+    const appendField = (label, contentNode) => {
+      if (meta.childNodes.length) meta.appendChild(document.createTextNode(' '));
+      meta.appendChild(referenceField(label, contentNode));
+    };
+    if (account) appendField('Source', document.createTextNode(account));
+    if (date) appendField('Date', document.createTextNode(date));
     const link = document.createElement('a');
     link.setAttribute('href', sourceUrl);
     link.textContent = sourceUrl;
-    meta.appendChild(link);
-    wrapper.appendChild(meta);
+    appendField('Link', link);
+    if (meta.childNodes.length) wrapper.appendChild(meta);
+
     wrapper.appendChild(document.createElement('hr'));
     wrapper.appendChild(content);
 
