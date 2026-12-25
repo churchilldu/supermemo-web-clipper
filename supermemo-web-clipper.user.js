@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         SuperMemo Web Clipper
 // @namespace    https://github.com/churchilldu/supermemo-web-clipper
-// @version      2.0.0
+// @version      2.1.0
 // @description  把网页文章整理成干净的 HTML（去掉样式、字体、脚本等）复制到剪贴板，或通过 SuperMemo Assistant Local API 直接发送到 SuperMemo。支持任意网站；微信公众号文章沿用专门处理（修正懒加载图片、去掉 tp 参数、写入 Source/Date/Link 引用字段）。
 // @match        *://*/*
 // @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
 // @grant        GM_setClipboard
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -43,6 +44,8 @@
   const IMG_STYLE = 'max-width:100%;height:auto';
   const API_TOKEN_KEY = 'smLocalApiToken';
   const API_BASE_KEY = 'smLocalApiBase';
+  const BUTTONS_SHOWN_KEY = 'smButtonsShown';
+  const HIDDEN_HOSTS_KEY = 'smHiddenHosts';
   const DEFAULT_API_BASE = 'http://localhost:47321';
   const API_MAX_BYTES = 2 * 1024 * 1024;
   const GENERIC_CANDIDATE_SELECTORS = [
@@ -386,9 +389,89 @@
     });
   }
 
-  GM_registerMenuCommand('发送到 SuperMemo（Local API）', sendArticle);
-  GM_registerMenuCommand('复制到 SuperMemo（修正图片链接）', copyArticle);
-  GM_registerMenuCommand('设置 SuperMemo Local API 令牌', configureApi);
+  function hiddenHosts() {
+    try {
+      const parsed = JSON.parse(GM_getValue(HIDDEN_HOSTS_KEY, '[]'));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveHiddenHosts(hosts) {
+    GM_setValue(HIDDEN_HOSTS_KEY, JSON.stringify(hosts));
+  }
+
+  function buttonsGloballyShown() {
+    return GM_getValue(BUTTONS_SHOWN_KEY, true) !== false;
+  }
+
+  function buttonsVisible() {
+    return buttonsGloballyShown() && !hiddenHosts().includes(location.hostname);
+  }
+
+  function toggleButtonsForThisSite() {
+    const hosts = hiddenHosts();
+    const host = location.hostname;
+    const index = hosts.indexOf(host);
+    if (index >= 0) hosts.splice(index, 1);
+    else hosts.push(host);
+    saveHiddenHosts(hosts);
+    syncFloatingButtons();
+    const hostHidden = hosts.includes(host);
+    const globalNote = buttonsGloballyShown() ? '' : '（当前已在所有网站隐藏悬浮按钮）';
+    toast((hostHidden ? '已在本网站隐藏悬浮按钮' : '已在本网站显示悬浮按钮') + globalNote, false);
+    registerMenuCommands(true);
+  }
+
+  function toggleButtonsGlobally() {
+    const shown = !buttonsGloballyShown();
+    GM_setValue(BUTTONS_SHOWN_KEY, shown);
+    syncFloatingButtons();
+    toast(shown ? '已在所有网站显示悬浮按钮' : '已在所有网站隐藏悬浮按钮', false);
+    registerMenuCommands(true);
+  }
+
+  function syncFloatingButtons() {
+    if (buttonsVisible()) addFloatingButtons();
+    else removeFloatingButtons();
+  }
+
+  let menuRegistered = false;
+  const menuCommandIds = [];
+
+  function registerMenuCommands(labelsChanged = false) {
+    const canUnregister = typeof GM_unregisterMenuCommand === 'function';
+    if (menuRegistered && (labelsChanged === false || canUnregister === false)) return;
+    if (canUnregister) {
+      for (const id of menuCommandIds) {
+        try {
+          GM_unregisterMenuCommand(id);
+        } catch (error) {
+          /* ignore */
+        }
+      }
+      menuCommandIds.length = 0;
+    }
+    const register = (label, callback) => {
+      const id = GM_registerMenuCommand(label, callback);
+      if (id !== undefined) menuCommandIds.push(id);
+    };
+    register('发送到 SuperMemo（Local API）', sendArticle);
+    register('复制到 SuperMemo（修正图片链接）', copyArticle);
+    register(
+      hiddenHosts().includes(location.hostname) ? '显示本网站悬浮按钮' : '隐藏本网站悬浮按钮',
+      toggleButtonsForThisSite,
+    );
+    register(buttonsGloballyShown() ? '隐藏所有网站悬浮按钮' : '显示所有网站悬浮按钮', toggleButtonsGlobally);
+    register('设置 SuperMemo Local API 令牌', configureApi);
+    menuRegistered = true;
+  }
+
+  function removeFloatingButtons() {
+    const existing = document.getElementById('sm-clipper-buttons');
+    if (existing) existing.remove();
+  }
 
   function addFloatingButtons() {
     if (document.getElementById('sm-clipper-buttons')) return;
@@ -432,5 +515,6 @@
     document.body.appendChild(container);
   }
 
-  addFloatingButtons();
+  syncFloatingButtons();
+  registerMenuCommands();
 })();
