@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SuperMemo Web Clipper
 // @namespace    https://github.com/churchilldu/supermemo-web-clipper
-// @version      2.1.0
+// @version      2.1.1
 // @description  把网页文章整理成干净的 HTML（去掉样式、字体、脚本等）复制到剪贴板，或通过 SuperMemo Assistant Local API 直接发送到 SuperMemo。支持任意网站；微信公众号文章沿用专门处理（修正懒加载图片、去掉 tp 参数、写入 Source/Date/Link 引用字段）。
 // @match        *://*/*
 // @grant        GM_registerMenuCommand
@@ -315,6 +315,22 @@
     toast(`已复制《${shortTitle(article.title)}》——已修正 ${article.images.length} 张图片链接${hint}`, false);
   }
 
+  function buildTopicHtml(article) {
+    const container = document.createElement('div');
+    const normalize = (text) => (text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const title = normalize(article.title);
+    const existingHeading = article.content.querySelector('h1');
+    const existingText = existingHeading ? normalize(existingHeading.textContent) : '';
+    const titleAlreadyShown = title && existingText && (existingText.includes(title) || title.includes(existingText));
+    if (article.title && !titleAlreadyShown) {
+      const heading = document.createElement('h1');
+      heading.textContent = article.title;
+      container.appendChild(heading);
+    }
+    container.appendChild(article.content);
+    return container.innerHTML;
+  }
+
   function configureApi() {
     const currentToken = GM_getValue(API_TOKEN_KEY, '');
     const currentBase = GM_getValue(API_BASE_KEY, DEFAULT_API_BASE);
@@ -350,7 +366,7 @@
       return;
     }
 
-    const payload = { type: 'topic', html: article.content.innerHTML };
+    const payload = { type: 'topic', html: buildTopicHtml(article) };
     if (article.title) payload.title = article.title;
     const references = buildReferences(article);
     if (references) payload.references = references;

@@ -17,7 +17,7 @@
 ### 两种输出方式
 
 - **发送到 SuperMemo**（右下角蓝色按钮，或 Tampermonkey 菜单命令「发送到 SuperMemo（Local API）」）
-  - 通过 `GM_xmlhttpRequest`（`@connect localhost`）POST 到 `http://localhost:47321/api/v1/elements`，创建 `type: topic` 的主题：`title`、正文 `html`，以及 `references`（`title`/`author`/`source`/`date`/`link`），后者会成为 SuperMemo 原生参考字段。
+  - 通过 `GM_xmlhttpRequest`（`@connect localhost`）POST 到 `http://localhost:47321/api/v1/elements`，创建 `type: topic` 的主题：`title`、正文 `html`，以及 `references`（`title`/`author`/`source`/`date`/`link`），后者会成为 SuperMemo 原生参考字段。正文 HTML 以 `<h1>标题</h1>` 开头（若提取到的正文已含同一标题的 `<h1>` 则不重复），和复制模式一致。
   - 需要 SuperMemoAssistant 20 Community 正在运行并开启 Local API 插件（SMA 设置 → Local API → “Run the local API server”，默认端口 47321），以及在脚本菜单「设置 SuperMemo Local API 令牌」里填入 Token（SMA Local API 设置里点 Copy，或 `%UserProfile%\SuperMemoAssistant\Configs\SuperMemoAssistant.Plugins.LocalApi\LocalApiCfg.json` 的 `Token`）。地址可在同一菜单修改，默认 `http://localhost:47321`。
   - SuperMemo 可以在后台或托盘（Window : Hide SuperMemo）运行，无需在前台；请求不会切换当前显示的元素。
   - 不传 `parentId`，新元素挂在 Local API 设置的默认父元素下（默认是 SuperMemo 中当前显示的元素）。正文上限 2 MB，超过时会提示改用复制。
